@@ -22,7 +22,7 @@ sam deploy --guided \
 aws lambda invoke --function-name <IngestFunctionName output> out.json && cat out.json
 ```
 
-The first run has no watermark, so it pulls from 2004 onward. It can take several minutes; the timeout is 10 minutes. If it times out, run the backfill locally instead (`python -m ingestion.local_load --backfill`) and upload `data/raw/*.ndjson` to the bucket under `openfda/drug_enforcement/load_date=<today>/`.
+The first run has no watermark, so it pulls from 2012 onward. It can take several minutes; the timeout is 10 minutes. If it times out, run the backfill locally instead (`python -m ingestion.local_load --backfill`) and upload `data/raw/*.ndjson` to the bucket under `openfda/drug_enforcement/load_date=<today>/`.
 
 4. Note the `SnowflakeReadRoleArn` output for the Snowflake storage integration.
 

@@ -60,7 +60,7 @@ def main() -> None:
     g.add_argument("--backfill", action="store_true")
     g.add_argument("--since", type=date.fromisoformat)
     g.add_argument("--fixture", type=Path)
-    p.add_argument("--first-year", type=int, default=2004)
+    p.add_argument("--first-year", type=int, default=2012)  # openFDA drug enforcement starts June 2012
     args = p.parse_args()
 
     if args.fixture:

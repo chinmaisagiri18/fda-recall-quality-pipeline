@@ -23,8 +23,11 @@ QUESTIONS = [
 def md_table(df, max_rows=12) -> str:
     df = df.head(max_rows)
     head = "| " + " | ".join(df.columns) + " |\n| " + " | ".join("---" for _ in df.columns) + " |\n"
-    body = "".join("| " + " | ".join("" if v is None else str(v) for v in row) + " |\n"
-                   for row in df.itertuples(index=False))
+    def fmt(v):
+        if v is None or (isinstance(v, float) and v != v):  # None or NaN
+            return "n/a"
+        return str(v)
+    body = "".join("| " + " | ".join(fmt(v) for v in row) + " |\n" for row in df.itertuples(index=False))
     return head + body
 
 

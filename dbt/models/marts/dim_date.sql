@@ -1,4 +1,4 @@
--- Calendar from the first openFDA report year to the end of next year.
+-- Calendar from 2004 (covers recall initiation dates before the first June 2012 report) to the end of next year.
 with spine as (
     {{ date_spine('2004-01-01', "cast(current_date + interval '400 days' as date)") }}
 )

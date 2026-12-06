@@ -32,7 +32,7 @@ def _get_watermark() -> date:
         value = ssm.get_parameter(Name=WATERMARK_PARAM)["Parameter"]["Value"]
         return date.fromisoformat(value)
     except ssm.exceptions.ParameterNotFound:
-        return date(2004, 1, 1)
+        return date(2012, 1, 1)  # openFDA drug enforcement data starts June 2012
 
 
 def lambda_handler(event, context):

@@ -69,7 +69,7 @@ class OpenFDAClient:
         q = f"report_date:[{start:%Y%m%d} TO {end:%Y%m%d}]"
         yield from self.search(q)
 
-    def backfill(self, first_year: int = 2004, last_year: int | None = None) -> Iterator[dict]:
+    def backfill(self, first_year: int = 2012, last_year: int | None = None) -> Iterator[dict]:
         last_year = last_year or date.today().year
         for year in range(first_year, last_year + 1):
             log.info("Backfilling report year %s", year)

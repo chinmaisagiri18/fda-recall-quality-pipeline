@@ -12,8 +12,8 @@ select
     cast(sum(case when is_injectable and is_class_1 then 1 else 0 end) as integer) as class1_injectable_recalls,
     round(100.0 * sum(case when is_injectable and is_class_1 then 1 else 0 end)
           / nullif(sum(sum(case when is_injectable and is_class_1 then 1 else 0 end)) over (), 0), 1) as pct_of_class1_injectable,
-    count(*) as all_recalls,
-    round(100.0 * count(*) / sum(count(*)) over (), 1) as pct_of_all
+    count(*) as all_recalls_last_5y,
+    round(100.0 * count(*) / sum(count(*)) over (), 1) as pct_of_all_last_5y
 from base
 group by 1
 order by 2 desc

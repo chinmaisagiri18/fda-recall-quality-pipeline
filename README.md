@@ -26,7 +26,7 @@ Local development runs the same dbt project on DuckDB, so everything can be buil
 
 ## Data
 
-[openFDA drug enforcement reports](https://open.fda.gov/apis/drug/enforcement/): every FDA drug recall since 2004, with recall class (I is the most serious), firm, product, dates, status and a free-text `reason_for_recall`. FDA updates it weekly.
+[openFDA drug enforcement reports](https://open.fda.gov/apis/drug/enforcement/): every FDA drug recall reported since June 2012 (about 18,000), with recall class (I is the most serious), firm, product, dates, status and a free-text `reason_for_recall`. FDA updates it weekly.
 
 Two things about this source shaped the design:
 
@@ -82,6 +82,7 @@ erDiagram
 | Termination is not before initiation | `date_not_before` | Bad source dates (warn) |
 | Every fact key exists in its dimension | `relationships` | Orphan rows in Tableau |
 | Staging and fact row counts match | `row_count_matches_source` | Rows silently dropped by joins |
+| Rows with no recall_number or a bad report_date go to `stg_openfda__quarantine` | dbt staging | One real case in the first run: a November 2026 sterility recall published without a number |
 | Rows loaded per file vs the Lambda manifest | `infra/snowflake/02_load.sql` | Partial S3 loads |
 | Taxonomy seed equals `taxonomy.yml` | CI | Category drift between Python and SQL |
 
@@ -102,18 +103,18 @@ The LLM is only trusted after it is measured:
 
 ## Findings
 
-_Pending the first full run on real data. `make findings` writes them to [docs/findings.md](docs/findings.md); the summary goes here._
+**Preliminary:** root causes below come from the keyword baseline (7% of recalls tagged Other). They will be re-run after the LLM tagging step is checked against hand labels. Data: 18,201 FDA drug recalls reported June 2012 to November 2026 (first run, December 2026).
 
-The analyses answer four questions:
+1. **Particulate matter is the top cause of the most serious injectable recalls.** Of 98 Class I injectable recalls reported in 2021 to 2025, 37 (38%) were for particulate or foreign matter, followed by labeling (21, 21%) and sterility assurance (20, 20%). Across all drug recalls in the same years, particulates are only 3%.
+2. **Particulate and potency problems in injectables are rising.** Injectable particulate recalls nearly doubled, from 33 in 2020 to 2022 to 64 in 2023 to 2025 (+94%). Subpotent or superpotent injectable recalls went from 22 to 43 (+95%). Temperature excursions fell from 21 to 3.
+3. **Microbial contamination recalls stay open longest:** a median of 1,279 days from initiation to termination, about twice the 613 days for sterility-assurance recalls.
+4. **Recalls are concentrated in repeat firms.** The 514 firms with 5 or more recalls account for 91% of all recalls. openFDA counts one recall per product, so a single event with many products inflates this; `recall_events` in the analysis counts distinct events as a check.
 
-1. Which root causes drive Class I injectable recalls, and how does that compare with all recalls?
-2. Which injectable root causes are rising (last 3 full years vs the 3 before)?
-3. How long do recalls stay open, by root cause?
-4. How concentrated are recalls among repeat firms?
+Full tables: [docs/findings.md](docs/findings.md).
 
 ## Recommendation
 
-_Written after the findings: which two or three failure modes a sterile-injectables QA team should prioritize in CGMP audits, and the evidence for each._
+_Preliminary, pending the LLM re-run._ A sterile-injectables QA team should put particulate control first in its CGMP audit plan (component quality and visual inspection), because it is both the largest Class I injectable cause and the fastest growing. Potency and assay controls come second, since they are rising almost as fast. Sterility assurance remains a baseline expectation rather than the main gap.
 
 ## Dashboard
 
@@ -130,7 +131,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp dbt/profiles.example.yml dbt/profiles.yml && export DBT_PROFILES_DIR=$PWD/dbt
 
-make backfill        # full openFDA history into data/recalls.duckdb + keyword tags (a few minutes)
+make backfill        # full openFDA history into data/recalls.duckdb + keyword tags (under a minute)
 make dbt-build       # seeds, models, tests, snapshot
 python -m genai.classify_llm --db data/recalls.duckdb --dry-run   # shows request count first
 python -m genai.classify_llm --db data/recalls.duckdb             # needs `ant auth login` or ANTHROPIC_API_KEY
