@@ -13,7 +13,13 @@ sources:
           error_after: {count: 15, period: day}
         columns:
           - name: recall_number
-            data_tests: [not_null]
+            description: >
+              openFDA occasionally publishes a recall before assigning its number.
+              Those rows warn here and are routed to stg_openfda__quarantine instead
+              of failing the whole build.
+            data_tests:
+              - not_null:
+                  config: {severity: warn}
           - name: _loaded_at
             data_tests: [not_null]
       - name: recall_reason_classifications

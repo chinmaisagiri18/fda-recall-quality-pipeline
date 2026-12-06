@@ -38,3 +38,13 @@ models:
       - name: confidence
         data_tests:
           - not_null
+
+  - name: stg_openfda__quarantine
+    description: >
+      Raw recalls excluded from the marts because they fail a key check (no
+      recall_number, or a report_date that does not parse), with the reason.
+      First real case: a November 2026 sterility recall that openFDA published
+      without a recall number.
+    columns:
+      - name: quarantine_reason
+        data_tests: [not_null]

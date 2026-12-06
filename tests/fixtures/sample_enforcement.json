@@ -1136,6 +1136,29 @@
    "termination_date": "",
    "report_date": "20250907",
    "openfda": {}
+  },
+  {
+   "recall_number": null,
+   "event_id": "99999",
+   "status": "Terminated",
+   "classification": "Class II",
+   "product_type": "Drugs",
+   "recalling_firm": "ACME STERILE PHARMA INC",
+   "city": "Bethlehem",
+   "state": "PA",
+   "country": "United States",
+   "product_description": "Ondansetron Injection, USP, 4 mg/2 mL single-dose vial, Rx only",
+   "product_quantity": "1037 vials",
+   "code_info": "Lot #2001, Exp 12/2021",
+   "reason_for_recall": "Lack of Assurance of Sterility: published before a recall number was assigned.",
+   "distribution_pattern": "Nationwide in the USA",
+   "voluntary_mandated": "Voluntary: Firm initiated",
+   "initial_firm_notification": "Letter",
+   "recall_initiation_date": "20190604",
+   "center_classification_date": "20190704",
+   "termination_date": "20200615",
+   "report_date": "20190704",
+   "openfda": {}
   }
  ]
 }

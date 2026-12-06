@@ -1,7 +1,10 @@
 -- Latest version of each recall, typed and cleaned. One row per recall_number.
 with source as (
     select * from {{ source('raw', 'drug_enforcement') }}
-    where product_type is null or upper(product_type) = 'DRUGS'
+    where (product_type is null or upper(product_type) = 'DRUGS')
+      -- rows without a business key go to stg_openfda__quarantine
+      and recall_number is not null
+      and {{ parse_openfda_date('report_date') }} is not null
 ),
 
 latest as (
