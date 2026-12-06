@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_openfda__drug_enforcement
+    description: Latest version of each FDA drug recall, typed. Grain is one row per recall_number.
+    columns:
+      - name: recall_number
+        data_tests: [unique, not_null]
+      - name: classification
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["Class I", "Class II", "Class III", "Not Yet Classified"]}
+              config: {severity: warn}
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["Ongoing", "Completed", "Terminated", "Pending"]}
+              config: {severity: warn}
+      - name: report_date
+        data_tests: [not_null, not_in_future]
+      - name: recall_initiation_date
+        data_tests:
+          - not_in_future
+      - name: termination_date
+        data_tests:
+          - date_not_before:
+              arguments: {other_column: recall_initiation_date}
+              config: {severity: warn}
+      - name: reason_hash
+        data_tests: [not_null]
+
+  - name: stg_recall_reason_classifications
+    columns:
+      - name: root_cause_code
+        data_tests:
+          - relationships:
+              arguments: {to: ref('root_cause_taxonomy'), field: root_cause_code}
+      - name: confidence
+        data_tests:
+          - not_null

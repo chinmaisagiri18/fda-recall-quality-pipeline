@@ -1,0 +1,16 @@
+root_cause_code,root_cause_name,root_cause_group,definition,sort_order
+STERILITY,Lack of sterility assurance,Microbiological,"Product is or may be non-sterile, sterility assurance cannot be guaranteed, or aseptic processing failed.",1
+MICROBIAL,Microbial contamination,Microbiological,"Bacteria, mold, yeast, fungi or other microbes were found or are suspected in the product.",2
+PARTICULATE,Particulate or foreign matter,Physical,"Visible or sub-visible particles, glass, fibers, metal or other foreign material in the product.",3
+IMPURITY,Impurity or degradant out of specification,Chemical,"Impurities, degradation products or contaminants such as nitrosamines (NDMA, NDEA) above limits.",4
+POTENCY,Subpotent or superpotent,Chemical,"Assay or potency result outside specification, too low or too high.",5
+DISSOLUTION,Failed dissolution or content uniformity,Chemical,"Dissolution, disintegration or content uniformity test failures.",6
+STABILITY,Stability failure,Chemical,"Failed or missing stability testing, or product not stable through its expiry date.",7
+LABELING,Labeling or mislabeling,Labeling & packaging,"Wrong, missing or misleading label, insert, strength, expiry or lot information; product mix-up in labeling.",8
+CONTAINER,Container or closure defect,Labeling & packaging,"Leaking, cracked, broken or defective vials, bottles, seals, syringes or packaging integrity issues.",9
+CROSS_CONTAMINATION,Cross-contamination,Manufacturing,Product potentially contaminated with another drug substance (for example penicillin or beta-lactam) from shared equipment.,10
+CGMP,CGMP deviation,Manufacturing,"Manufacturing not in line with Current Good Manufacturing Practice, without a more specific failure named.",11
+TEMPERATURE,Temperature or storage excursion,Distribution,Product stored or shipped outside its labeled temperature range.,12
+UNAPPROVED,Unapproved or marketed without approval,Regulatory,"Drug marketed without an approved NDA/ANDA, or other regulatory status problem.",13
+UNDECLARED_INGREDIENT,Undeclared active ingredient,Regulatory,Product contains an active pharmaceutical ingredient not declared on the label (common in tainted supplements).,14
+OTHER,Other or unclear,Other,"None of the above clearly applies, or the text is too vague to tell.",15

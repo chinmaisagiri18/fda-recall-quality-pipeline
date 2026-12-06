@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Python unit tests
+        run: pytest -q
+
+      - name: Taxonomy seed matches taxonomy.yml
+        run: |
+          python -m genai.export_taxonomy_seed
+          git diff --exit-code dbt/seeds/root_cause_taxonomy.csv
+
+      - name: Load synthetic fixture into DuckDB
+        run: |
+          cp dbt/profiles.example.yml dbt/profiles.yml
+          python -m ingestion.local_load --fixture tests/fixtures/sample_enforcement.json
+          python -m genai.keyword_baseline --db data/recalls.duckdb
+
+      - name: dbt build (models, data tests, unit tests) and snapshot
+        working-directory: dbt
+        run: |
+          dbt seed
+          dbt build
+          dbt snapshot
+
+      - name: Incremental run is idempotent
+        working-directory: dbt
+        run: dbt build -s fct_recall_event+

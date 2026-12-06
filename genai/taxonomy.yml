@@ -1,0 +1,79 @@
+# Root-cause taxonomy for FDA drug recall reasons.
+# Each code has a definition the LLM sees and keyword patterns the baseline uses.
+# The same codes are loaded into dbt as the seed root_cause_taxonomy.csv.
+categories:
+  - code: STERILITY
+    name: Lack of sterility assurance
+    group: Microbiological
+    definition: Product is or may be non-sterile, sterility assurance cannot be guaranteed, or aseptic processing failed.
+    keywords: ["sterility", "non-sterile", "nonsterile", "aseptic", "sterile"]
+  - code: MICROBIAL
+    name: Microbial contamination
+    group: Microbiological
+    definition: Bacteria, mold, yeast, fungi or other microbes were found or are suspected in the product.
+    keywords: ["microbial", "bacteria", "bacterial", "mold", "yeast", "fung", "burkholderia", "contaminated with"]
+  - code: PARTICULATE
+    name: Particulate or foreign matter
+    group: Physical
+    definition: Visible or sub-visible particles, glass, fibers, metal or other foreign material in the product.
+    keywords: ["particulate", "particle", "foreign matter", "foreign substance", "glass", "fiber", "metal"]
+  - code: IMPURITY
+    name: Impurity or degradant out of specification
+    group: Chemical
+    definition: Impurities, degradation products or contaminants such as nitrosamines (NDMA, NDEA) above limits.
+    keywords: ["impurit", "degradant", "ndma", "ndea", "nitrosamine", "benzene", "out of specification for related"]
+  - code: POTENCY
+    name: Subpotent or superpotent
+    group: Chemical
+    definition: Assay or potency result outside specification, too low or too high.
+    keywords: ["subpotent", "superpotent", "sub-potent", "super-potent", "assay", "potency", "low assay", "high assay"]
+  - code: DISSOLUTION
+    name: Failed dissolution or content uniformity
+    group: Chemical
+    definition: Dissolution, disintegration or content uniformity test failures.
+    keywords: ["dissolution", "content uniformity", "disintegration"]
+  - code: STABILITY
+    name: Stability failure
+    group: Chemical
+    definition: Failed or missing stability testing, or product not stable through its expiry date.
+    keywords: ["stability"]
+  - code: LABELING
+    name: Labeling or mislabeling
+    group: Labeling & packaging
+    definition: Wrong, missing or misleading label, insert, strength, expiry or lot information; product mix-up in labeling.
+    keywords: ["label", "mislabel", "insert", "incorrect expiration", "wrong strength", "mix-up", "misbranded"]
+  - code: CONTAINER
+    name: Container or closure defect
+    group: Labeling & packaging
+    definition: Leaking, cracked, broken or defective vials, bottles, seals, syringes or packaging integrity issues.
+    keywords: ["leak", "crack", "container closure", "defective container", "broken", "seal", "crimp", "packaging"]
+  - code: CROSS_CONTAMINATION
+    name: Cross-contamination
+    group: Manufacturing
+    definition: Product potentially contaminated with another drug substance (for example penicillin or beta-lactam) from shared equipment.
+    keywords: ["cross-contamination", "cross contamination", "penicillin", "beta-lactam"]
+  - code: CGMP
+    name: CGMP deviation
+    group: Manufacturing
+    definition: Manufacturing not in line with Current Good Manufacturing Practice, without a more specific failure named.
+    keywords: ["cgmp", "good manufacturing practice", "gmp deviation", "manufacturing practices"]
+  - code: TEMPERATURE
+    name: Temperature or storage excursion
+    group: Distribution
+    definition: Product stored or shipped outside its labeled temperature range.
+    keywords: ["temperature", "excursion", "storage condition", "cold chain", "refrigerat"]
+  - code: UNAPPROVED
+    name: Unapproved or marketed without approval
+    group: Regulatory
+    definition: Drug marketed without an approved NDA/ANDA, or other regulatory status problem.
+    keywords: ["unapproved", "without an approved", "nda", "anda", "not approved"]
+  - code: UNDECLARED_INGREDIENT
+    name: Undeclared active ingredient
+    group: Regulatory
+    definition: Product contains an active pharmaceutical ingredient not declared on the label (common in tainted supplements).
+    keywords: ["undeclared", "tainted", "sildenafil", "tadalafil", "sibutramine"]
+  - code: OTHER
+    name: Other or unclear
+    group: Other
+    definition: None of the above clearly applies, or the text is too vague to tell.
+    keywords: []

@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: root_cause_taxonomy
+    description: Generated from genai/taxonomy.yml by genai/export_taxonomy_seed.py. Do not edit by hand.
+    columns:
+      - name: root_cause_code
+        data_tests: [unique, not_null]
+  - name: recall_classification
+    description: FDA recall classes with the official definitions (21 CFR 7.3).
+    config:
+      column_types: {classification_level: integer}
+    columns:
+      - name: classification
+        data_tests: [unique, not_null]

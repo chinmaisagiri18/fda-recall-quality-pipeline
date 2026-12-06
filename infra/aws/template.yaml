@@ -1,0 +1,105 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  FDA drug recall pipeline, bronze layer. A weekly Lambda pulls new openFDA
+  enforcement reports and lands NDJSON in S3 for Snowflake to load.
+  Everything here fits in the AWS free tier at this volume.
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Globally unique S3 bucket name for raw recall files
+  ScheduleExpression:
+    Type: String
+    Default: "cron(0 12 ? * FRI *)"   # Fridays 12:00 UTC, after FDA's weekly update
+  OpenFdaApiKey:
+    Type: String
+    Default: ""
+    NoEcho: true
+
+Resources:
+  RawBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      VersioningConfiguration: { Status: Enabled }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration: { NoncurrentDays: 30 }
+
+  IngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../../build/lambda
+      Handler: ingestion.lambda_handler.lambda_handler
+      Runtime: python3.12
+      Timeout: 600
+      MemorySize: 512
+      Environment:
+        Variables:
+          RAW_BUCKET: !Ref RawBucket
+          RAW_PREFIX: openfda/drug_enforcement
+          WATERMARK_PARAM: /fda-recalls/last_report_date
+          OPENFDA_API_KEY: !Ref OpenFdaApiKey
+      Policies:
+        - S3WritePolicy: { BucketName: !Ref RawBucket }
+        - Statement:
+            - Effect: Allow
+              Action: [ssm:GetParameter, ssm:PutParameter]
+              Resource: !Sub arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/fda-recalls/*
+      Events:
+        Weekly:
+          Type: Schedule
+          Properties:
+            Schedule: !Ref ScheduleExpression
+            Name: fda-recalls-weekly-ingest
+
+  IngestErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: Weekly openFDA ingest failed
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions: [{ Name: FunctionName, Value: !Ref IngestFunction }]
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  # Role Snowflake assumes to read the bucket (storage integration).
+  SnowflakeReadRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: fda-recalls-snowflake-read
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            # Replace after running DESC INTEGRATION in Snowflake (see infra/snowflake/01_setup.sql).
+            Principal: { AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root" }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: read-raw-bucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [s3:GetObject, s3:GetObjectVersion]
+                Resource: !Sub "${RawBucket.Arn}/*"
+              - Effect: Allow
+                Action: [s3:ListBucket, s3:GetBucketLocation]
+                Resource: !GetAtt RawBucket.Arn
+
+Outputs:
+  RawBucketName: { Value: !Ref RawBucket }
+  IngestFunctionName: { Value: !Ref IngestFunction }
+  SnowflakeReadRoleArn: { Value: !GetAtt SnowflakeReadRole.Arn }

@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Bronze layer. Append-only copies of what openFDA returned, every column a string.
+    schema: raw
+    tables:
+      - name: drug_enforcement
+        description: One row per recall per load. A recall reappears each week while its status is Ongoing.
+        loaded_at_field: "cast(_loaded_at as timestamp)"
+        freshness:   # the Lambda runs weekly, so 8 days old means a run was missed
+          warn_after: {count: 8, period: day}
+          error_after: {count: 15, period: day}
+        columns:
+          - name: recall_number
+            data_tests: [not_null]
+          - name: _loaded_at
+            data_tests: [not_null]
+      - name: recall_reason_classifications
+        description: Root-cause tags per distinct reason text, written by genai/keyword_baseline.py (method=keyword) and genai/classify_llm.py (method=llm).
+        columns:
+          - name: reason_hash
+            data_tests: [not_null]
+          - name: method
+            data_tests:
+              - accepted_values:
+                  arguments: {values: ["keyword", "llm"]}

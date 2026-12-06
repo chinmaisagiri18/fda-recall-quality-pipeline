@@ -1,0 +1,5 @@
+classification,classification_level,severity_label,fda_definition
+Class I,1,High,A situation in which there is a reasonable probability that the use of or exposure to a violative product will cause serious adverse health consequences or death.
+Class II,2,Medium,A situation in which use of or exposure to a violative product may cause temporary or medically reversible adverse health consequences or where the probability of serious adverse health consequences is remote.
+Class III,3,Low,A situation in which use of or exposure to a violative product is not likely to cause adverse health consequences.
+Not Yet Classified,,Unknown,FDA has not yet assigned a classification.

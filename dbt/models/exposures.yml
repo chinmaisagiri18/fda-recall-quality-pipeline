@@ -1,0 +1,19 @@
+version: 2
+
+exposures:
+  - name: recall_quality_dashboard
+    label: FDA Drug Recall Root-Cause Dashboard (Tableau Public)
+    type: dashboard
+    maturity: medium
+    url: https://public.tableau.com/  # replace with your published workbook URL
+    description: Where recall failures come from, how severe they are, and which firms repeat.
+    depends_on:
+      - ref('fct_recall_event')
+      - ref('dim_firm')
+      - ref('dim_product')
+      - ref('dim_root_cause')
+      - ref('dim_classification')
+      - ref('dim_date')
+      - ref('mart_root_cause_monthly')
+    owner:
+      name: Chinmai Sagiri

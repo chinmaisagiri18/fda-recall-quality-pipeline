@@ -1,0 +1,12 @@
+snapshots:
+  - name: snap_recall_status
+    relation: ref('stg_openfda__drug_enforcement')
+    description: >
+      SCD Type 2 history of each recall's status and classification. openFDA only
+      shows the current state, so this snapshot is the only record of when a recall
+      moved from Ongoing to Terminated or was reclassified.
+    config:
+      unique_key: recall_number
+      strategy: check
+      check_cols: [status, classification, termination_date]
+      hard_deletes: ignore

@@ -1,0 +1,15 @@
+# Ingestion
+requests>=2.32
+boto3>=1.35
+# Warehouse + transformations (dbt Core 1.x)
+dbt-core>=1.10,<2
+dbt-duckdb>=1.10,<2
+dbt-snowflake>=1.10,<2
+duckdb>=1.1
+# GenAI root-cause tagging
+anthropic>=0.70
+pydantic>=2.7
+pyyaml>=6.0
+# Analysis + tests
+pandas>=2.2
+pytest>=8.0

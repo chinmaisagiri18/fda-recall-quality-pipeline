@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: fct_recall_event
+    description: >
+      One row per FDA drug recall. Star schema center: joins to dim_firm, dim_product,
+      dim_root_cause, dim_classification and dim_date (on report_date).
+    columns:
+      - name: recall_number
+        data_tests:
+          - unique
+          - not_null
+          - row_count_matches_source:
+              arguments:
+                source_relation: ref('stg_openfda__drug_enforcement')
+      - name: firm_key
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_firm'), field: firm_key}}
+      - name: product_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_product'), field: product_key}}
+      - name: root_cause_code
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_root_cause'), field: root_cause_code}}
+      - name: classification
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_classification'), field: classification}
+              config: {severity: warn}
+      - name: report_date
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - name: root_cause_method
+        data_tests:
+          - accepted_values: {arguments: {values: ["llm", "keyword", "none"]}}
+
+  - name: dim_firm
+    columns:
+      - name: firm_key
+        data_tests: [unique, not_null]
+  - name: dim_product
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+  - name: dim_root_cause
+    columns:
+      - name: root_cause_code
+        data_tests: [unique, not_null]
+  - name: dim_classification
+    columns:
+      - name: classification
+        data_tests: [unique, not_null]
+  - name: dim_date
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+  - name: mart_root_cause_monthly
+    description: Monthly recall counts by root cause, class and injectable flag. Feeds the Tableau trend view.
