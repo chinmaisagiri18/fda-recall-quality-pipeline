@@ -1,5 +1,7 @@
 # FDA Drug Recall Quality Intelligence Pipeline
 
+**Live dashboard:** [Tableau Public](https://public.tableau.com/views/FDA_Recalls/FDARecallDashboard)
+
 **Which manufacturing failures drive FDA drug recalls, especially for sterile injectables, and which are getting worse?**
 
 A QA or compliance lead deciding where to focus CGMP audits needs that answer by root cause, not as 15,000+ free-text recall notices. This project pulls every FDA drug enforcement report weekly, models it into a tested star schema, uses an LLM to tag each free-text recall reason with a root cause (checked against hand labels), and presents the answer in Tableau.
@@ -118,7 +120,7 @@ _Preliminary, pending the LLM re-run._ A sterile-injectables QA team should put 
 
 ## Dashboard
 
-_Tableau Public link and screenshot go here._ Build guide: [tableau/README.md](tableau/README.md).
+[Open the dashboard on Tableau Public](https://public.tableau.com/views/FDA_Recalls/FDARecallDashboard). Build guide: [tableau/README.md](tableau/README.md).
 
 ---
 
